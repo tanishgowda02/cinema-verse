@@ -1,13 +1,502 @@
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+/* --- CINEMAVERSE: MASTER MINIMALIST STYLESHEET --- */
+:root {
+  --bg-dark: #050505;           /* Deep Obsidian */
+  --bg-card: #121212;           /* Charcoal Gray */
+  --accent: #c9a86a;            /* Muted Gold */
+  --accent-hover: #e5c17e;      /* Bright Gold */
+  --accent-glow: rgba(201, 168, 106, 0.2);
+  --text-main: #ffffff;
+  --text-dim: #888888;
+  --border-glass: rgba(255, 255, 255, 0.05);
+  --border-gold: rgba(201, 168, 106, 0.2);
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', 'Segoe UI', sans-serif;
+  background-color: var(--bg-dark);
+  background-image: 
+    radial-gradient(at 0% 0%, rgba(201, 168, 106, 0.05) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(201, 168, 106, 0.02) 0px, transparent 50%);
+  color: var(--text-main);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+/* --- HEADER (Centered) --- */
+header {
+  background: rgba(10, 10, 10, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border-glass);
+  padding: 15px 40px;
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr; 
+  align-items: center;
+}
+
+header h1 {
+  grid-column: 2;
+  font-size: 32px;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  font-weight: 800;
+  margin: 0;
+}
+
+.nav-buttons {
+  grid-column: 3;
+  justify-self: end;
+  display: flex;
+  gap: 15px;
+}
+
+/* --- MAIN LAYOUT & TITLES --- */
+main {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 40px 20px;
+}
+
+h2 {
+  font-size: 28px;
+  margin-bottom: 25px;
+  color: var(--accent);
+  border-bottom: 1px solid var(--border-gold);
+  padding-bottom: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* --- SEARCH BAR & FILTER BUTTON FIX --- */
+.search-bar {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 40px;
+  align-items: center;
+  width: 100%; /* Ensures the container spans the full width */
+}
+
+/* --- THE SHIMMER SEARCH INPUT --- */
+.search-input {
+  flex: 1; /* This is the "magic" line that prevents it from vanishing */
+  padding: 14px 25px;
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  border: 1px solid rgba(201, 168, 106, 0.1);
+  border-radius: 12px;
+  color: white;
+  font-size: 16px;
+  outline: none;
+  
+  /* Smooth transition for the glow and size */
+  transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.search-input:focus {
+  background: rgba(201, 168, 106, 0.05);
+  border-color: var(--accent);
+  box-shadow: 0 0 25px var(--accent-glow);
+  transform: scale(1.01); /* Subtle "pop" when you click to type */
+}
+
+.search-input::placeholder {
+  color: rgba(255, 255, 255, 0.3);
+  letter-spacing: 1px;
+}
+
+.filter-btn {
+  background: var(--accent) !important;
+  color: #000 !important;
+  border: none !important;
+  padding: 12px 25px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  white-space: nowrap; /* Keeps the text on one line */
+  transition: all 0.3s ease;
+}
+
+.filter-btn:hover {
+  background: var(--accent-hover) !important;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px var(--accent-glow);
+}
+
+/* Fix for the Filter Panel when it opens */
+/* --- CLEANER, SPACED-OUT FILTER PANEL --- */
+.filter-panel {
+  background: rgba(18, 18, 18, 0.9); /* Matching the card background */
+  padding: 30px;
+  border-radius: 12px;
+  margin-bottom: 30px;
+  border: 1px solid var(--border-gold);
+  display: none; /* Controlled by React 'show' class */
+}
+
+.filter-panel.show {
+  display: block;
+  animation: fadeIn 0.4s ease;
+}
+
+.filter-group {
+  margin-bottom: 25px; /* More space between the dropdown rows */
+}
+
+.filter-group label {
+  display: block;
+  margin-bottom: 12px; /* Space between label and the dropdown */
+  font-weight: 600;
+  color: var(--accent); /* Soft Gold text */
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-size: 14px;
+}
+
+.filter-group select {
+  width: 100%;
+  padding: 12px 15px;
+  /* Removed the white background, added matching theme */
+  background: #000; 
+  color: var(--accent); /* Gold text inside dropdown */
+  border: 1px solid var(--border-gold);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 15px;
+  outline: none;
+  transition: all 0.3s ease;
+}
+
+.filter-group select:focus {
+  border-color: var(--accent-hover);
+  box-shadow: 0 0 10px var(--accent-glow);
+}
+
+/* Fix for the Reset/Apply buttons inside the panel to ensure they align */
+.filter-buttons {
+  display: flex;
+  gap: 15px;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+
+/* --- MOVIE CARD --- */
+.movies-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 30px;
+}
+
+.movie-card {
+  background: var(--bg-card);
+  backdrop-filter: blur(5px);
+  border: 1px solid var(--border-glass);
+  border-radius: 15px;
+  overflow: hidden;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.movie-card:hover {
+  transform: translateY(-10px) scale(1.02);
+  border-color: var(--accent);
+  box-shadow: 0 0 30px var(--accent-glow);
+}
+
+.movie-poster {
+  width: 100%;
+  height: 360px;
+  object-fit: cover;
+  background: #000;
+}
+
+.genre-tag {
+  background: rgba(201, 168, 106, 0.1);
+  color: var(--accent);
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-size: 11px;
+  border: 1px solid var(--border-gold);
+}
+
+/* --- BUTTONS (Master Classes) --- */
+button {
+  cursor: pointer;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+/* Gold Primary Buttons */
+.nav-btn, .btn-apply, .btn-submit, .btn-primary, .btn-watchlist.active {
+  background: var(--accent) !important;
+  color: #000 !important;
+  border: none !important;
+  padding: 10px 20px;
+}
+
+.nav-btn:hover, .btn-primary:hover {
+  background: var(--accent-hover) !important;
+  transform: translateY(-2px);
+}
+
+/* Outlined Secondary Buttons */
+.btn-view, .btn-watchlist, .btn-reset, .btn-secondary, .btn-cancel {
+  background: transparent !important;
+  color: var(--accent) !important;
+  border: 1px solid var(--accent) !important;
+  padding: 10px 20px;
+}
+
+.btn-view:hover, .btn-watchlist:hover, .btn-secondary:hover {
+  background: rgba(201, 168, 106, 0.1) !important;
+}
+
+.detail-header {
+  display: grid;
+  /* Fixed poster width (350px) and the rest for text */
+  grid-template-columns: 350px 1fr; 
+  gap: 50px;
+  padding: 50px;
+  align-items: start;
+  /* This creates a subtle gradient highlight behind the text */
+  background: linear-gradient(to right, rgba(0,0,0,0.8), transparent);
+}
+
+.detail-poster {
+  width: 100%;
+  max-width: 350px; /* Limits the size so it's not "too big" */
+  height: auto;
+  aspect-ratio: 2/3;
+  object-fit: cover;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+  border: 1px solid var(--border-gold);
+}
+
+.detail-info h1 {
+  font-size: 48px; /* Big, bold title */
+  margin-bottom: 15px;
+  color: var(--text-main);
+  letter-spacing: -1px;
+}
+
+.detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-bottom: 30px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border-gold);
+}
+
+.meta-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.meta-label {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 12px;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.meta-value {
+  color: var(--text-main);
+  font-size: 16px;
+}
+
+.detail-rating {
+  font-size: 24px;
+  color: #ffd700; /* Star Gold */
+  margin-bottom: 25px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.detail-synopsis {
+  font-size: 18px;
+  line-height: 1.8;
+  color: #ccc;
+  margin-bottom: 40px;
+  max-width: 800px;
+}
+
+.detail-buttons {
+  display: flex;
+  gap: 20px;
+}
+
+/* --- FIXED INTERACTIVE BACK BUTTON --- */
+.back-btn {
+  position: relative; /* Essential for z-index to work */
+  z-index: 10;        /* Higher than the backdrop and the card */
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  margin-bottom: 25px;
+  background: rgba(201, 168, 106, 0.1) !important; /* Subtle gold tint */
+  color: var(--accent) !important;
+  border: 1px solid var(--border-gold) !important;
+  border-radius: 8px;
+  cursor: pointer; /* Ensures the hand icon appears */
+  font-weight: 600;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  backdrop-filter: blur(5px); /* Keeps it looking premium over the backdrop */
+}
+
+.back-btn:hover {
+  background: var(--accent) !important;
+  color: #000 !important;
+  transform: translateX(-5px); /* Slight slide to the left on hover */
+  box-shadow: 0 0 15px var(--accent-glow);
+}
+
+/* --- REVIEWS --- */
+.review-item {
+  background: #0a0a0a;
+  border-left: 4px solid var(--accent);
+  border-top: 1px solid var(--border-glass);
+}
+
+.review-title {
+  color: var(--accent);
+}
+
+/* --- MODAL --- */
+.modal-content {
+  background: #0a0a0a;
+  border: 1px solid var(--accent);
+  box-shadow: 0 0 50px rgba(0,0,0,0.8);
+}
+
+.form-group label {
+  color: var(--accent);
+}
+
+.form-group input, .form-group textarea {
+  background: #000;
+  border: 1px solid var(--border-glass);
+  color: white;
+}
+
+.form-group input:focus {
+  border-color: var(--accent);
+}
+
+/* --- FOOTER --- */
+footer {
+  background: #050505;
+  padding: 40px;
+  border-top: 1px solid var(--border-glass);
+  color: var(--text-dim);
+}
+
+/* --- THEMED SCROLLBAR --- */
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-dark);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #333;
+  border-radius: 10px;
+  border: 2px solid var(--bg-dark);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
+
+/* --- UPDATED CINEMATIC LAYOUT --- */
+
+/* 1. The main wrapper that holds everything */
+.movie-detail-container {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  padding: 80px 20px; 
+  background-color: #0a0a0a; 
+}
+
+/* 2. The blurred image sitting behind the card */
+.movie-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 80vh; 
+  background-size: cover;
+  background-position: center 20%; 
+  z-index: 0;
+  opacity: 0.4;
+  mask-image: linear-gradient(to bottom, black 30%, transparent 90%);
+  -webkit-mask-image: linear-gradient(to bottom, black 30%, transparent 90%);
+  filter: blur(3px) brightness(0.7); 
+}
+
+/* 3. The "Glass" card containing your movie info */
+.movie-detail {
+  position: relative;
+  z-index: 1;
+  max-width: 1100px;
+  margin: 0 auto;
+  /* This creates the transparent glass look */
+  background: rgba(15, 15, 15, 0.85) !important; 
+  backdrop-filter: blur(20px); 
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(201, 168, 106, 0.2);
+  border-radius: 24px;
+  padding: 40px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+}
+
+/* --- CINEMATIC OVERRIDE FOR DETAIL BUTTONS --- */
+/* This ensures buttons inside MovieDetail look premium without breaking the rest of the site */
+
+.movie-detail .btn-primary, 
+.movie-detail .btn-secondary {
+  padding: 12px 24px;
+  background: rgba(201, 168, 106, 0.1) !important;
+  color: var(--accent) !important;
+  border: 1px solid var(--border-gold) !important;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.movie-detail .btn-primary:hover, 
+.movie-detail .btn-secondary:hover {
+  background: var(--accent) !important;
+  color: #000 !important;
+  box-shadow: 0 0 20px var(--accent-glow);
+  transform: translateY(-2px); /* Slight lift on hover */
+}
+
+/* Style for when the movie is already in the watchlist */
+.movie-detail .active-gold {
+  background: var(--accent) !important;
+  color: #000 !important;
+  border-color: var(--accent) !important;
 }
